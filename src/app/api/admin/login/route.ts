@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       { error: "Ungültiger Benutzername oder Passwort" },
       { status: 401 }
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Serverfehler" }, { status: 500 });
   }
 }

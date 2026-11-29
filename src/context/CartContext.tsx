@@ -50,20 +50,28 @@ function enrichCart(rawCart: CartItem[]): CartItemWithDetails[] {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [rawCart, setRawCart] = useState<CartItem[]>([]);
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  // Laden des Warenkorbs aus dem localStorage beim Start
-  useEffect(() => {
-    const savedCart = localStorage.getItem("helvetiawood_cart");
-    if (savedCart) {
-      try {
-        setRawCart(JSON.parse(savedCart));
-      } catch (error) {
-        console.error("Fehler beim Laden des Warenkorbs:", error);
+  // Initialize state from localStorage to avoid setState in effect
+  const [rawCart, setRawCart] = useState<CartItem[]>(() => {
+    if (typeof window !== "undefined") {
+      const savedCart = localStorage.getItem("helvetiawood_cart");
+      if (savedCart) {
+        try {
+          return JSON.parse(savedCart);
+        } catch {
+          return [];
+        }
       }
     }
-    setIsHydrated(true);
+    return [];
+  });
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // Mark as hydrated after mount - use setTimeout to defer to next tick
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsHydrated(true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Bei jeder Änderung im localStorage speichern

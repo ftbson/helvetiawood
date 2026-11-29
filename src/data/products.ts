@@ -145,7 +145,7 @@ function generateShortDescription(name: string, category: string, specs: Product
 }
 
 // Description longue (optionnelle, à compléter manuellement si besoin)
-function generateDescription(name: string, category: string, specs: ProductSpec[]): string {
+function generateDescription(name: string, category: string): string {
   const lines: string[] = [];
 
   lines.push(`Das Produkt "${name}" ist ein Qualitätsprodukt von HelvetiaWood.`);
@@ -202,7 +202,7 @@ export const productsData: Product[] = rawProducts.map((p) => {
   const specs = extractSpecs(p.title, p.category);
   const discountPercent = calcDiscountPercent(p.price, p.oldPrice);
   const shortDescription = generateShortDescription(p.title, p.category, specs);
-  const description = generateDescription(p.title, p.category, specs);
+  const description = generateDescription(p.title, p.category);
 
   // Déterminer l'unité
   let unit = "Palette";
