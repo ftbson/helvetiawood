@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/data/products";
 import { useCart } from "@/context/CartContext";
+import styles from "./product.module.css";
 
 interface ProductPageClientProps {
   product: Product;
@@ -16,8 +17,16 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const maxQuantity = product.stock || 99;
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   const handleAddToCart = (redirectToCart = false) => {
     addToCart(product.id);
@@ -31,100 +40,109 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
 
   const formatPrice = (price: number) => `CHF ${price.toFixed(2).replace(".", ",")}`;
 
+  const renderStars = (rating: number | undefined) => {
+    const stars = [];
+    const fullStars = Math.floor(rating || 0);
+    const hasHalf = (rating || 0) % 1 >= 0.5;
+    for (let i = 0; i < 5; i++) {
+      if (i < fullStars) {
+        stars.push(<i key={i} className="fa-solid fa-star active" />);
+      } else if (i === fullStars && hasHalf) {
+        stars.push(<i key={i} className="fa-solid fa-star-half-stroke active" />);
+      } else {
+        stars.push(<i key={i} className="fa-regular fa-star" />);
+      }
+    }
+    return stars;
+  };
+
   return (
-    <main className="product-page">
-      <div className="product-container">
+    <main className={styles.productPage}>
+      <div className={styles.productContainer}>
         {/* Fil d'Ariane */}
-        <nav className="breadcrumb" aria-label="Fil d'Ariane">
+        <nav className={styles.breadcrumb} aria-label="Fil d'Ariane">
           <Link href="/">Startseite</Link>
-          <span className="separator" aria-hidden="true">/</span>
+          <span className={styles.separator} aria-hidden="true">/</span>
           <Link href="/shop">Shop</Link>
-          <span className="separator" aria-hidden="true">/</span>
+          <span className={styles.separator} aria-hidden="true">/</span>
           <Link href={`/shop?category=${encodeURIComponent(product.category)}`}>{product.category}</Link>
-          <span className="separator" aria-hidden="true">/</span>
-          <span className="current" aria-current="page">{product.name}</span>
+          <span className={styles.separator} aria-hidden="true">/</span>
+          <span className={styles.current} aria-current="page">{product.name}</span>
         </nav>
 
-        {/* Grille produit */}
-        <div className="product-grid">
+        {/* Grille produit - 2 colonnes desktop */}
+        <div className={styles.productGrid}>
           {/* Colonne gauche : Image */}
-          <div className="product-gallery">
-            <div className="main-image-wrap">
+          <div className={styles.productGallery}>
+            <div className={styles.mainImageWrap}>
               <Image
                 src={product.image}
                 alt={product.name}
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="main-image"
+                className={styles.mainImage}
               />
             </div>
             {product.discountPercent && (
-              <div className="discount-badge">-{product.discountPercent} %</div>
+              <div className={styles.discountBadge}>-{product.discountPercent} %</div>
             )}
           </div>
 
           {/* Colonne droite : Infos */}
-          <div className="product-info-column">
-            <span className="product-category">{product.category}</span>
-            <h1 className="product-name">{product.name}</h1>
+          <div className={styles.productInfoColumn}>
+            <span className={styles.productCategory}>{product.category}</span>
+            <h1 className={styles.productName}>{product.name}</h1>
 
             {/* Note et avis */}
             {(product.rating || product.reviewsCount) && (
-              <div className="product-rating">
-                <div className="stars">
-                  {[...Array(5)].map((_, i) => (
-                    <i
-                      key={i}
-                      className={`fa-solid fa-star ${
-                        i < Math.floor(product.rating || 0) ? "active" : ""
-                      }`}
-                    ></i>
-                  ))}
-                </div>
+              <div className={styles.productRating}>
+                <div className={styles.stars}>{renderStars(product.rating)}</div>
                 {product.reviewsCount !== undefined && (
-                  <span className="reviews-count">({product.reviewsCount} Bewertungen)</span>
+                  <span className={styles.reviewsCount}>({product.reviewsCount} Bewertungen)</span>
                 )}
               </div>
             )}
 
             {/* Prix */}
-            <div className="product-price">
+            <div className={styles.productPrice}>
               {product.oldPrice && (
-                <span className="old-price">{formatPrice(product.oldPrice)}</span>
+                <span className={styles.oldPrice}>{formatPrice(product.oldPrice)}</span>
               )}
-              <span className="current-price">{formatPrice(product.price)}</span>
+              <span className={styles.currentPrice}>{formatPrice(product.price)}</span>
               {product.oldPrice && product.discountPercent && (
-                <span className="discount-percent">Sie sparen {formatPrice(product.oldPrice - product.price)} ({product.discountPercent} %)</span>
+                <span className={styles.discountPercent}>
+                  Sie sparen {formatPrice(product.oldPrice - product.price)} ({product.discountPercent} %)
+                </span>
               )}
             </div>
 
             {/* Description courte */}
-            <div className="product-short-desc">
+            <div className={styles.productShortDesc}>
               <p>{product.shortDescription}</p>
             </div>
 
             {/* Infos livraison */}
-            <div className="delivery-info">
-              <div className="delivery-item">
-                <i className="fa-solid fa-truck-fast"></i>
-                <span>Lieferung 24&ndash;72 h in der ganzen Schweiz</span>
+            <div className={styles.deliveryInfo}>
+              <div className={styles.deliveryItem}>
+                <i className="fa-solid fa-truck-fast" />
+                <span>Lieferung 24–72 h in der ganzen Schweiz</span>
               </div>
-              <div className="delivery-item">
-                <i className="fa-solid fa-leaf"></i>
-                <span>{"Kammertrocken, Restfeuchte < 18 %"}</span>
+              <div className={styles.deliveryItem}>
+                <i className="fa-solid fa-leaf" />
+                <span>{'Kammertrocken, Restfeuchte < 18 %'}</span>
               </div>
-              <div className="delivery-item">
-                <i className="fa-solid fa-shield-halved"></i>
+              <div className={styles.deliveryItem}>
+                <i className="fa-solid fa-shield-halved" />
                 <span>Sichere Zahlung: Vorkasse / Rechnung</span>
               </div>
             </div>
 
             {/* Tableau des caractéristiques */}
             {product.specs.length > 0 && (
-              <div className="product-specs">
+              <div className={styles.productSpecs}>
                 <h3>Produkteigenschaften</h3>
-                <table>
+                <table className={styles.specsTable}>
                   <tbody>
                     {product.specs.map((spec, i) => (
                       <tr key={i}>
@@ -137,30 +155,60 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
               </div>
             )}
 
-            {/* Description longue */}
-            {product.description && (
-              <div className="product-long-desc">
-                <h3>Details</h3>
-                <div className="description-text">
-                  {product.description.split("\n\n").map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
+            {/* Description longue - VISIBLE PAR DÉFAUT */}
+            <div className={styles.productLongDesc}>
+              <h3>Produktbeschreibung</h3>
+              <div className={styles.descriptionText}>
+                {(product.description || product.shortDescription || `${product.name} – ${product.category}. Hochwertiges Produkt von HelvetiaWood.`).split("\n\n").map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
+            </div>
+
+            {/* Lieferung & Zahlung */}
+            <div className={styles.deliveryPayment}>
+              <h3><i className="fa-solid fa-truck-fast" /> Lieferung & Zahlung</h3>
+              <div className={styles.deliveryPaymentGrid}>
+                <div className={styles.deliveryPaymentItem}>
+                  <i className="fa-solid fa-truck-fast" />
+                  <div>
+                    <strong>Kostenlose Lieferung</strong> in der ganzen Schweiz (24–72 h)
+                  </div>
+                </div>
+                <div className={styles.deliveryPaymentItem}>
+                  <i className="fa-solid fa-credit-card" />
+                  <div>
+                    <strong>Zahlungsarten:</strong> Vorkasse, Kauf auf Rechnung
+                  </div>
+                </div>
+                <div className={styles.deliveryPaymentItem}>
+                  <i className="fa-solid fa-rotate-left" />
+                  <div>
+                    <strong>Rückgabe:</strong> 14 Tage Widerrufsrecht
+                  </div>
+                </div>
+                <div className={styles.deliveryPaymentItem}>
+                  <i className="fa-solid fa-headset" />
+                  <div>
+                    <strong>Support:</strong> Mo–Sa 8–18 Uhr, +41 76 752 94 93
+                  </div>
                 </div>
               </div>
-            )}
+            </div>
 
             {/* Quantité et boutons d'action */}
-            <div className="product-actions">
-              <div className="quantity-selector">
-                <label htmlFor="quantity">Menge:</label>
-                <div className="quantity-input">
+            <div className={styles.productActions}>
+              <div className={styles.quantitySelector}>
+                <label htmlFor="quantity" className={styles.quantityLabel}>Menge:</label>
+                <div className={styles.quantityInput}>
                   <button
                     type="button"
+                    className={styles.quantityBtn}
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     aria-label="Menge verringern"
                     disabled={quantity <= 1}
                   >
-                    <i className="fa-solid fa-minus"></i>
+                    <i className="fa-solid fa-minus" />
                   </button>
                   <input
                     type="number"
@@ -176,51 +224,68 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
                   />
                   <button
                     type="button"
+                    className={styles.quantityBtn}
                     onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
                     aria-label="Menge erhöhen"
                     disabled={quantity >= maxQuantity}
                   >
-                    <i className="fa-solid fa-plus"></i>
+                    <i className="fa-solid fa-plus" />
                   </button>
                 </div>
               </div>
 
-              <div className="action-buttons">
+              <div className={styles.actionButtons}>
                 <button
-                  className={`btn-add-cart ${addedToCart ? "added" : ""}`}
+                  className={`${styles.btnAddCart} ${addedToCart ? styles.added : ""}`}
                   onClick={() => handleAddToCart(false)}
                   disabled={addedToCart}
                 >
                   {addedToCart ? (
                     <>
-                      <i className="fa-solid fa-check"></i> Hinzugefügt
+                      <i className="fa-solid fa-check" /> Hinzugefügt
                     </>
                   ) : (
                     <>
-                      <i className="fa-solid fa-cart-shopping"></i> In den Warenkorb
+                      <i className="fa-solid fa-cart-shopping" /> In den Warenkorb
                     </>
                   )}
                 </button>
                 <button
-                  className="btn-buy-now"
+                  className={styles.btnBuyNow}
                   onClick={() => handleAddToCart(true)}
                 >
-                  <i className="fa-solid fa-bolt"></i> Jetzt bestellen
+                  <i className="fa-solid fa-bolt" /> Jetzt bestellen
                 </button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Produits similaires */}
-        <RelatedProducts currentSlug={product.slug} />
+        {/* Mobile Sticky Bar */}
+        <div className={styles.mobileStickyBar} aria-hidden={!isMobile}>
+          <div className={styles.mobileStickyBarContent}>
+            <span className={styles.mobilePrice}>{formatPrice(product.price * quantity)}</span>
+            <button
+              className={`${styles.btnAddCart} ${addedToCart ? styles.added : ""}`}
+              onClick={() => handleAddToCart(false)}
+              disabled={addedToCart}
+              style={{ width: "auto", minWidth: "180px" }}
+            >
+              {addedToCart ? (
+                <>
+                  <i className="fa-solid fa-check" /> Hinzugefügt
+                </>
+              ) : (
+                <>
+                  <i className="fa-solid fa-cart-shopping" /> In den Warenkorb
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Produits similaires - Passé depuis le serveur */}
       </div>
     </main>
   );
-}
-
-// ========= Composant Produits Similaires =========
-function RelatedProducts({ currentSlug }: { currentSlug: string }) {
-  // This will be passed from the server component
-  return null;
 }

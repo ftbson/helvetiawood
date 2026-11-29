@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { productsData, getProductBySlug, getRelatedProducts, Product } from "@/data/products";
 import ProductClient from "./ProductClient";
+import styles from "./product.module.css";
 
 // ========= generateStaticParams pour SSG =========
 export async function generateStaticParams() {
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!product) {
     return {
-      title: "Produit non trouvé",
+      title: "Produkt nicht gefunden | HelvetiaWood",
     };
   }
 
@@ -101,12 +102,16 @@ function RelatedProducts({ currentSlug }: { currentSlug: string }) {
   if (related.length === 0) return null;
 
   return (
-    <section className="related-products" aria-labelledby="related-title">
+    <section className={styles.relatedProducts} aria-labelledby="related-title">
       <div className="product-container">
-        <h2 id="related-title" className="related-title">
+        <h2 id="related-title" className={styles.relatedTitle}>
           Ähnliche Produkte
         </h2>
-        <div className="related-grid">
+        <p className={styles.relatedSubtitle}>
+          Weitere Produkte, die Ihnen gefallen könnten
+        </p>
+        <div className={styles.relatedLine} />
+        <div className={styles.relatedGrid}>
           {related.map((product) => (
             <a key={product.id} href={`/shop/${product.slug}`} className="product-card-link">
               <div className="product-card">
