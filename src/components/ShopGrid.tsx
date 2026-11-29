@@ -183,19 +183,19 @@ export default function ShopGrid() {
               <div className="product-image-wrap">
                 <Image
                   src={product.image}
-                  alt={product.title}
+                  alt={product.name}
                   fill
                   className="product-image"
                 />
-                {product.discount && (
-                  <span className="badge-discount">{product.discount}</span>
+                {product.discountPercent && (
+                  <span className="badge-discount">-{product.discountPercent} %</span>
                 )}
               </div>
 
               {/* Produktdetails */}
               <div className="product-info">
                 <span className="product-category">{product.category}</span>
-                <h3 className="product-title">{product.title}</h3>
+                <h3 className="product-title">{product.name}</h3>
 
                 {/* Bewertungen */}
                 <div className="product-rating">
@@ -218,11 +218,11 @@ export default function ShopGrid() {
                 <div className="product-price-box">
                   {product.oldPrice && (
                     <span className="old-price">
-                      CHF {product.oldPrice.toFixed(2)}
+                      CHF {product.oldPrice.toFixed(2).replace(".", ",")}
                     </span>
                   )}
                   <span className="current-price">
-                    CHF {product.price.toFixed(2)}
+                    CHF {product.price.toFixed(2).replace(".", ",")}
                   </span>
                 </div>
 
@@ -232,7 +232,7 @@ export default function ShopGrid() {
                   onClick={() =>
                     addToCart({
                       id: product.id,
-                      title: product.title,
+                      title: product.name,
                       category: product.category,
                       price: product.price,
                       oldPrice: product.oldPrice,

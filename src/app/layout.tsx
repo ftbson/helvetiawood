@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     url: "https://helvetiawood.ch",
     siteName: "HelvetiaWood",
     images: [
-      {
+      {  
         url: "/img/log.png",
         width: 800,
         height: 600,  
