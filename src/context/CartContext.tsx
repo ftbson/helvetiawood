@@ -1,22 +1,27 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, useMemo } from "react";
+import { productsData } from "@/data/products";
 
 export interface CartItem {
-  id: string;
-  title: string;
+  productId: string;
+  quantity: number;
+}
+
+export interface CartItemWithDetails extends CartItem {
+  name: string;
   category: string;
   price: number;
   oldPrice?: number;
   image: string;
-  quantity: number;
 }
 
 interface CartContextType {
-  cart: CartItem[];
-  addToCart: (item: Omit<CartItem, "quantity">) => void;
-  removeFromCart: (id: string) => void;
-  updateQuantity: (id: string, quantity: number) => void;
+  cart: CartItemWithDetails[];
+  rawCart: CartItem[];
+  addToCart: (productId: string) => void;
+  removeFromCart: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
   subtotal: number;
@@ -24,61 +29,109 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+// Helper pour enrichir le panier avec les données produits actuelles
+function enrichCart(rawCart: CartItem[]): CartItemWithDetails[] {
+  const enriched: CartItemWithDetails[] = [];
+  for (const item of rawCart) {
+    const product = productsData.find((p) => p.id === item.productId);
+    if (product) {
+      enriched.push({
+        productId: product.id,
+        quantity: item.quantity,
+        name: product.name,
+        category: product.category,
+        price: product.price,
+        oldPrice: product.oldPrice,
+        image: product.image,
+      });
+    }
+  }
+  return enriched;
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [rawCart, setRawCart] = useState<CartItem[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   // Laden des Warenkorbs aus dem localStorage beim Start
   useEffect(() => {
-    const savedCart = localStorage.getItem("swissholz_cart");
+    const savedCart = localStorage.getItem("helvetiawood_cart");
     if (savedCart) {
       try {
-        setCart(JSON.parse(savedCart));
+        setRawCart(JSON.parse(savedCart));
       } catch (error) {
         console.error("Fehler beim Laden des Warenkorbs:", error);
       }
     }
+    setIsHydrated(true);
   }, []);
 
   // Bei jeder Änderung im localStorage speichern
   useEffect(() => {
-    localStorage.setItem("swissholz_cart", JSON.stringify(cart));
-  }, [cart]);
+    if (isHydrated) {
+      localStorage.setItem("helvetiawood_cart", JSON.stringify(rawCart));
+    }
+  }, [rawCart, isHydrated]);
 
-  const addToCart = (product: Omit<CartItem, "quantity">) => {
-    setCart((prevCart) => {
-      const existing = prevCart.find((item) => item.id === product.id);
+  const addToCart = (productId: string) => {
+    setRawCart((prevCart) => {
+      const existing = prevCart.find((item) => item.productId === productId);
       if (existing) {
         return prevCart.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.productId === productId ? { ...item, quantity: item.quantity + 1 } : item
         );
       }
-      return [...prevCart, { ...product, quantity: 1 }];
+      return [...prevCart, { productId, quantity: 1 }];
     });
   };
 
-  const removeFromCart = (id: string) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== id));
+  const removeFromCart = (productId: string) => {
+    setRawCart((prevCart) => prevCart.filter((item) => item.productId !== productId));
   };
 
-  const updateQuantity = (id: string, quantity: number) => {
+  const updateQuantity = (productId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(id);
+      removeFromCart(productId);
       return;
     }
-    setCart((prevCart) =>
-      prevCart.map((item) => (item.id === id ? { ...item, quantity } : item))
+    setRawCart((prevCart) =>
+      prevCart.map((item) => (item.productId === productId ? { ...item, quantity } : item))
     );
   };
 
-  const clearCart = () => setCart([]);
+  const clearCart = () => setRawCart([]);
+
+  // Enrichir le panier avec les données produits actuelles (prix toujours à jour)
+  const cart = useMemo(() => enrichCart(rawCart), [rawCart]);
 
   const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
+  // Pendant l'hydratation, retourner des valeurs vides pour éviter les erreurs d'hydratation
+  if (!isHydrated) {
+    return (
+      <CartContext.Provider
+        value={{
+          cart: [],
+          rawCart: [],
+          addToCart,
+          removeFromCart,
+          updateQuantity,
+          clearCart,
+          totalItems: 0,
+          subtotal: 0,
+        }}
+      >
+        {children}
+      </CartContext.Provider>
+    );
+  }
 
   return (
     <CartContext.Provider
       value={{
         cart,
+        rawCart,
         addToCart,
         removeFromCart,
         updateQuantity,

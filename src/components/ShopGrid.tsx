@@ -229,16 +229,7 @@ export default function ShopGrid() {
                 {/* In den Warenkorb Button */}
                 <button
                   className="btn-add-cart"
-                  onClick={() =>
-                    addToCart({
-                      id: product.id,
-                      title: product.name,
-                      category: product.category,
-                      price: product.price,
-                      oldPrice: product.oldPrice,
-                      image: product.image,
-                    })
-                  }
+                  onClick={() => addToCart(product.id)}
                 >
                   <i className="fa-solid fa-cart-shopping"></i>
                   In den Warenkorb

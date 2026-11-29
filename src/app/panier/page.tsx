@@ -12,7 +12,7 @@ export default function CartPage() {
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [step, setStep] = useState<"form" | "bank">("form");
   const [copiedField, setCopiedField] = useState<string | null>(null);
-  
+
   // États pour la soumission backend
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -113,8 +113,8 @@ export default function CartPage() {
               <i className="fa-solid fa-basket-shopping empty-icon"></i>
               <h2>Ihr Warenkorb ist leer</h2>
               <p>Entdecken Sie unsere Produkte und treffen Sie Ihre Auswahl.</p>
-              <Link href="/" className="btn-primary-cart">
-                Zurück zum Shop
+              <Link href="/shop" className="btn-primary-cart">
+                Zum Shop
               </Link>
             </div>
           ) : (
@@ -130,20 +130,20 @@ export default function CartPage() {
                 </div>
 
                 {cart.map((item) => (
-                  <div key={item.id} className="cart-item-row">
+                  <div key={item.productId} className="cart-item-row">
                     {/* Produit */}
                     <div className="cart-item-info">
                       <div className="cart-item-image">
                         <Image
                           src={item.image}
-                          alt={item.title}
+                          alt={item.name}
                           fill
                           sizes="80px"
                         />
                       </div>
                       <div>
                         <p className="cart-item-category">{item.category}</p>
-                        <h4 className="cart-item-title">{item.title}</h4>
+                        <h4 className="cart-item-title">{item.name}</h4>
                       </div>
                     </div>
 
@@ -156,7 +156,7 @@ export default function CartPage() {
                     <div className="cart-item-quantity">
                       <button
                         onClick={() =>
-                          updateQuantity(item.id, item.quantity - 1)
+                          updateQuantity(item.productId, item.quantity - 1)
                         }
                       >
                         -
@@ -164,7 +164,7 @@ export default function CartPage() {
                       <span>{item.quantity}</span>
                       <button
                         onClick={() =>
-                          updateQuantity(item.id, item.quantity + 1)
+                          updateQuantity(item.productId, item.quantity + 1)
                         }
                       >
                         +
@@ -179,7 +179,7 @@ export default function CartPage() {
                     {/* Supprimer */}
                     <button
                       className="btn-remove"
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => removeFromCart(item.productId)}
                       aria-label="Löschen"
                     >
                       <i className="fa-solid fa-trash"></i>
@@ -191,7 +191,7 @@ export default function CartPage() {
                   <button className="btn-clear" onClick={clearCart}>
                     Warenkorb leeren
                   </button>
-                  <Link href="/" className="btn-continue">
+                  <Link href="/shop" className="btn-continue">
                     <i className="fa-solid fa-arrow-left"></i> Weiter einkaufen
                   </Link>
                 </div>
@@ -369,8 +369,8 @@ export default function CartPage() {
                     </div>
                   </div>
 
-                  <button 
-                    type="submit" 
+                  <button
+                    type="submit"
                     className="btn-modal-submit"
                     disabled={isSubmitting}
                   >

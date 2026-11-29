@@ -20,14 +20,7 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
   const maxQuantity = product.stock || 99;
 
   const handleAddToCart = (redirectToCart = false) => {
-    addToCart({
-      id: product.id,
-      title: product.name,
-      category: product.category,
-      price: product.price,
-      oldPrice: product.oldPrice,
-      image: product.image,
-    });
+    addToCart(product.id);
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
 

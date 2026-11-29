@@ -81,14 +81,7 @@ export default function Poele() {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      addToCart({
-                        id: product.id,
-                        title: product.name,
-                        category: product.category,
-                        price: product.price,
-                        oldPrice: product.oldPrice,
-                        image: product.image,
-                      });
+                      addToCart(product.id);
                     }}
                   >
                     <i className="fa-solid fa-cart-shopping"></i>
