@@ -53,7 +53,7 @@ export const metadata: Metadata = {
       {  
         url: "/img/log.png",
         width: 800,
-        height: 600,  
+        height: 600,   
         alt: "HelvetiaWood Logo",
       },
     ],
