@@ -845,7 +845,7 @@ a {
 }
 
 @media (min-width: 641px) and (max-width: 1024px) {
-  .categories-grid {
+  .categories-grid { 
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .category-card,
