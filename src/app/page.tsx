@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Hero from "@/components/Hero";
 import Categories from "@/components/Categories";
-import BestSellers from "@/components/BestSellers";
+import TrendingProducts from "@/components/TrendingProducts";
 import WhyUs from "@/components/WhyUs";
 import Testimonials from "@/components/Testimonials";
 import Poele from "@/components/Poele";
@@ -25,7 +25,7 @@ export default function Home() {
       <Categories />
 
       {/* 3. Section Best-Sellers */}
-      <BestSellers />
+      <TrendingProducts />
 
       <Poele />
 

@@ -97,16 +97,10 @@ export default function CategoriesPage() {
                 key={cat.id}
                 href={`/boutique?category=${encodeURIComponent(cat.title)}`}
                 className={`category-card ${cat.isLarge ? "large-card" : ""}`}
-                style={{ backgroundImage: `url(${cat.image})` }}
               >
-                <div className="card-overlay"></div>
-
+                <span className="category-image" style={{ backgroundImage: `url(${cat.image})` }} aria-hidden="true" />
                 <div className="card-content">
-                  <div className="card-icon-badge">
-                    <i className={`fa-solid ${cat.icon}`}></i>
-                  </div>
                   <h3 className="card-title">{cat.title}</h3>
-                  <span className="card-count">{cat.count} Produkt{cat.count !== 1 ? "e" : ""}</span>
                 </div>
               </Link>
             ))}
