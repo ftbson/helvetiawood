@@ -28,11 +28,6 @@ a {
   color: inherit;
 }
 
-button,
-a[class*="btn"] {
-  border-radius: 0 !important;
-}
-
 /* BADGE PANIER NAVBAR */
 .cart-btn {
   position: relative;

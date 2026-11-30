@@ -95,7 +95,7 @@ export default function CategoriesPage() {
             {categories.map((cat) => (
               <Link
                 key={cat.id}
-                href={`/shop?category=${encodeURIComponent(cat.title)}`}
+                href={`/boutique?category=${encodeURIComponent(cat.title)}`}
                 className={`category-card ${cat.isLarge ? "large-card" : ""}`}
                 style={{ backgroundImage: `url(${cat.image})` }}
               >

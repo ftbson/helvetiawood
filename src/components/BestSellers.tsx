@@ -9,10 +9,9 @@ export default function BestSellers() {
   const { addToCart } = useCart();
 
   // Bestseller: Produkte mit hoher Bewertung und vielen Reviews, oder mit Rabatt
-  const bestsellers = productsData
-    .filter((p) => (p.rating || 0) >= 4.5 || (p.discountPercent && p.discountPercent >= 20))
+  const bestsellers = [...productsData]
     .sort((a, b) => (b.reviewsCount || 0) - (a.reviewsCount || 0))
-    .slice(0, 8);
+    .slice(0, 12);
 
   return (
     <section className="bestsellers-section">
@@ -99,7 +98,7 @@ export default function BestSellers() {
 
         {/* Bouton "Voir tout" en bas */}
         <div className="bestsellers-footer" style={{ textAlign: "center", marginTop: "40px" }}>
-          <Link href="/shop" className="btn-view-all">
+          <Link href="/boutique" className="btn-view-all">
             Alle Produkte anzeigen <i className="fa-solid fa-arrow-right"></i>
           </Link>
         </div>

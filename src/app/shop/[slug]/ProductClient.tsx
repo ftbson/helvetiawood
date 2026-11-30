@@ -65,7 +65,7 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
           <span className={styles.separator} aria-hidden="true">/</span>
           <Link href="/shop">Shop</Link>
           <span className={styles.separator} aria-hidden="true">/</span>
-          <Link href={`/shop?category=${encodeURIComponent(product.category)}`}>{product.category}</Link>
+          <Link href={`/boutique?category=${encodeURIComponent(product.category)}`}>{product.category}</Link>
           <span className={styles.separator} aria-hidden="true">/</span>
           <span className={styles.current} aria-current="page">{product.name}</span>
         </nav>

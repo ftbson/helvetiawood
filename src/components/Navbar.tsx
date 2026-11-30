@@ -51,11 +51,6 @@ export default function Navbar() {
 
         {/* Actions à droite */}
         <div className="navbar-actions">
-          {/* Recherche */}
-          <button className="icon-btn search-btn" aria-label="Suchen">
-            <i className="fa-solid fa-magnifying-glass"></i>
-          </button>
-
           {/* Panier avec badge */}
           <Link
             href="/panier"
@@ -78,6 +73,18 @@ export default function Navbar() {
           </button>
         </div>
       </div>
+
+        <form className="navbar-search" action="/boutique" role="search">
+          <label className="navbar-search-select">
+            <span className="sr-only">Suchbereich</span>
+            <select name="scope" aria-label="Suchbereich">
+              <option value="all">Alle</option>
+              <option value="category">Kategorien</option>
+            </select>
+          </label>
+          <input type="search" name="q" placeholder="Was suchst du?" aria-label="Produkte suchen" />
+          <button type="submit" aria-label="Suchen"><i className="fa-solid fa-magnifying-glass"></i></button>
+        </form>
 
       {/* Menu Mobile */}
       {isMenuOpen && (

@@ -6,16 +6,17 @@ import Link from "next/link";
 import { productsData, Product } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 
-export default function ShopGrid() {
+export default function ShopGrid({ initialCategory = "all", initialQuery = "", initialScope = "all" }: { initialCategory?: string; initialQuery?: string; initialScope?: "all" | "category" }) {
   const { addToCart } = useCart();
 
   // Pagination und Anzeige-Steuerung
-  const [itemsPerPage, setItemsPerPage] = useState<number>(12);
   const [sortOption, setSortOption] = useState<string>("standard");
 
   // Filter-Zustände
   const [showFilterPanel, setShowFilterPanel] = useState<boolean>(false);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [query, setQuery] = useState(initialQuery);
+  const [searchScope] = useState(initialScope);
   const [maxPrice, setMaxPrice] = useState<number>(2000);
   const [minRating, setMinRating] = useState<number>(0);
 
@@ -28,6 +29,11 @@ export default function ShopGrid() {
   // Anwendung von Filtern und Sortierung
   const filteredProducts = useMemo(() => {
     let result = [...productsData];
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    if (normalizedQuery) result = result.filter((p) => {
+      const searchableText = searchScope === "category" ? p.category : `${p.name} ${p.category} ${p.shortDescription}`;
+      return searchableText.toLocaleLowerCase().includes(normalizedQuery);
+    });
 
     // 1. Kategorie-Filter
     if (selectedCategory !== "all") {
@@ -52,14 +58,14 @@ export default function ShopGrid() {
     }
 
     return result;
-  }, [selectedCategory, maxPrice, minRating, sortOption]);
+  }, [selectedCategory, maxPrice, minRating, sortOption, query, searchScope]);
 
   // Angezeigte Produkte basierend auf Seitengrösse
-  const displayedProducts = filteredProducts.slice(0, itemsPerPage);
 
   // Filter zurücksetzen
   const resetFilters = () => {
     setSelectedCategory("all");
+    setQuery("");
     setMaxPrice(2000);
     setMinRating(0);
     setSortOption("standard");
@@ -77,18 +83,10 @@ export default function ShopGrid() {
           </div>
 
           <div className="shop-controls">
-            <div className="items-per-page">
-              <span>Anzeigen:</span>
-              {[24, 36, 45, 55].map((num) => (
-                <button
-                  key={num}
-                  onClick={() => setItemsPerPage(num)}
-                  className={itemsPerPage === num ? "active" : ""}
-                >
-                  {num}
-                </button>
-              ))}
-            </div>
+            <label className="shop-search">
+              <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Produkte suchen …" aria-label="Produkte suchen" />
+            </label>
 
             <div className="sort-select-wrapper">
               <select
@@ -171,16 +169,15 @@ export default function ShopGrid() {
 
         {/* ERGEBNISZÄHLER */}
         <div className="results-count">
-          Anzeige von <strong>{displayedProducts.length}</strong> von{" "}
-          <strong>{filteredProducts.length}</strong> Produkt(en)
+          <strong>{filteredProducts.length}</strong> Produkt(e)
         </div>
 
         {/* PRODUKT-RASTER */}
         <div className="products-grid">
-          {displayedProducts.map((product: Product) => (
+          {filteredProducts.map((product: Product) => (
             <div key={product.id} className="product-card">
               {/* Bild & Rabatt-Badge */}
-              <div className="product-image-wrap">
+              <Link href={`/shop/${product.slug}`} className="product-image-wrap" aria-label={`${product.name} ansehen`}>
                 <Image
                   src={product.image}
                   alt={product.name}
@@ -190,12 +187,12 @@ export default function ShopGrid() {
                 {product.discountPercent && (
                   <span className="badge-discount">-{product.discountPercent} %</span>
                 )}
-              </div>
+              </Link>
 
               {/* Produktdetails */}
               <div className="product-info">
                 <span className="product-category">{product.category}</span>
-                <h3 className="product-title">{product.name}</h3>
+                <h3 className="product-title"><Link href={`/shop/${product.slug}`}>{product.name}</Link></h3>
 
                 {/* Bewertungen */}
                 <div className="product-rating">
@@ -239,7 +236,7 @@ export default function ShopGrid() {
           ))}
         </div>
 
-        {displayedProducts.length === 0 && (
+        {filteredProducts.length === 0 && (
           <div className="no-products-found">
             <p>Keine Produkte entsprechen Ihren Suchkriterien.</p>
             <button className="btn-reset-filters" onClick={resetFilters}>

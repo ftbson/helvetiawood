@@ -172,7 +172,7 @@ export default function CheckoutPage() {
           <div className="empty-cart">
             <i className="fa-solid fa-basket-shopping"></i>
             <h2>Ihr Warenkorb ist leer</h2>
-            <Link href="/shop" className="btn-primary">
+            <Link href="/boutique" className="btn-primary">
               Zum Shop
             </Link>
           </div>

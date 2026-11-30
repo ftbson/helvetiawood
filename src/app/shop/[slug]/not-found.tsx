@@ -16,7 +16,7 @@ export default function ProductNotFound() {
             Möglicherweise hat sich die URL geändert oder das Produkt ist nicht mehr verfügbar.
           </p>
           <Link
-            href="/shop"
+            href="/boutique"
             className="btn-add-cart"
             style={{
               display: 'inline-flex',

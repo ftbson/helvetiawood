@@ -23,7 +23,7 @@ export default function CartPage() {
             <i className="fa-solid fa-basket-shopping empty-icon"></i>
             <h2>Ihr Warenkorb ist leer</h2>
             <p>Entdecken Sie unsere Produkte und treffen Sie Ihre Auswahl.</p>
-            <Link href="/shop" className="btn-primary-cart">
+            <Link href="/boutique" className="btn-primary-cart">
               Zum Shop
             </Link>
           </div>
@@ -101,7 +101,7 @@ export default function CartPage() {
                 <button className="btn-clear" onClick={clearCart}>
                   Warenkorb leeren
                 </button>
-                <Link href="/shop" className="btn-continue">
+                <Link href="/boutique" className="btn-continue">
                   <i className="fa-solid fa-arrow-left"></i> Weiter einkaufen
                 </Link>
               </div>

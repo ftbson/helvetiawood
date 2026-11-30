@@ -97,7 +97,7 @@ export default function Categories() {
           {categories.map((cat) => (
             <Link
               key={cat.id}
-              href={`/shop?category=${encodeURIComponent(cat.title)}`}
+              href={`/boutique?category=${encodeURIComponent(cat.title)}`}
               className={`category-card ${cat.isLarge ? "large-card" : ""}`}
               style={{ backgroundImage: `url(${cat.image})` }}
             >
@@ -112,6 +112,9 @@ export default function Categories() {
               </div>
             </Link>
           ))}
+        </div>
+        <div className="categories-footer">
+          <Link href="/categorie" className="btn-view-all">Alle Kategorien ansehen <i className="fa-solid fa-arrow-right"></i></Link>
         </div>
       </div>
     </section>

@@ -214,7 +214,7 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
 
         {/* Actions */}
         <div className="order-actions">
-          <Link href="/shop" className="btn-primary">
+          <Link href="/boutique" className="btn-primary">
             <i className="fa-solid fa-arrow-left"></i> Weiter einkaufen
           </Link>
           <a href="mailto:info@helvetiawood.ch?subject=Frage zu Bestellung {order.orderNumber}&body=Sehr geehrtes HelvetiaWood-Team,%0D%0A%0D%0Aich habe eine Frage zu meiner Bestellung {order.orderNumber}...%0D%0A%0D%0AMit freundlichen Grüßen%0D%0A{order.customerName}" className="btn-secondary">
